@@ -10,6 +10,7 @@ const links = [
   { to: "/projects", label: "Projects" },
   { to: "/workforce", label: "Workforce" },
   { to: "/contact", label: "Contact" },
+  { to: "/moe", label: "MOE School" },
 ];
 
 export const Navbar = () => {
