@@ -6,8 +6,10 @@ import { CraneHero } from "@/components/site/CraneHero";
 import { Counter } from "@/components/site/Counter";
 import { Reveal } from "@/components/site/Reveal";
 import { SectionHeading } from "@/components/site/SectionHeading";
-import { ProjectCard } from "@/components/site/ProjectCard";
-import { services, projects } from "@/data/services";
+import { useQuery } from "@tanstack/react-query";
+import { ProjectCard, ProjectRow } from "@/components/projects/ProjectCard";
+import { services } from "@/data/services";
+import { supabase } from "@/integrations/supabase/client";
 
 const stats = [
   { end: 10, suffix: "+", label: "Years of Experience" },
@@ -17,6 +19,17 @@ const stats = [
 ];
 
 const Index = () => {
+  const { data: previewProjects } = useQuery({
+    queryKey: ["projects-preview"],
+    queryFn: async () => {
+      const { data } = await supabase
+        .from("moe_projects")
+        .select("id,name,description,cover_image,start_date,end_date,status,visibility")
+        .order("created_at", { ascending: false })
+        .limit(6);
+      return (data ?? []) as ProjectRow[];
+    },
+  });
   return (
     <Layout>
       {/* HERO */}
@@ -115,13 +128,19 @@ const Index = () => {
             </Button>
           </div>
         </Reveal>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {projects.slice(0, 6).map((p, i) => (
-            <Reveal key={p.title} delay={i * 60}>
-              <ProjectCard {...p} />
-            </Reveal>
-          ))}
-        </div>
+        {previewProjects && previewProjects.length > 0 ? (
+          <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            {previewProjects.map((p, i) => (
+              <Reveal key={p.id} delay={i * 60}>
+                <ProjectCard p={p} />
+              </Reveal>
+            ))}
+          </div>
+        ) : (
+          <div className="text-center text-muted-foreground py-12 border border-dashed border-border rounded-xl">
+            Projects will appear here once added.
+          </div>
+        )}
       </section>
 
       {/* CTA */}
