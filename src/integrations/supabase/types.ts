@@ -52,8 +52,11 @@ export type Database = {
           created_at: string
           created_by: string | null
           description: string | null
+          end_date: string | null
           id: string
           name: string
+          start_date: string | null
+          status: Database["public"]["Enums"]["project_status"]
           updated_at: string
           visibility: Database["public"]["Enums"]["project_visibility"]
         }
@@ -62,8 +65,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          end_date?: string | null
           id?: string
           name: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
           updated_at?: string
           visibility?: Database["public"]["Enums"]["project_visibility"]
         }
@@ -72,8 +78,11 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           description?: string | null
+          end_date?: string | null
           id?: string
           name?: string
+          start_date?: string | null
+          status?: Database["public"]["Enums"]["project_status"]
           updated_at?: string
           visibility?: Database["public"]["Enums"]["project_visibility"]
         }
@@ -136,6 +145,7 @@ export type Database = {
     }
     Enums: {
       app_role: "admin" | "user"
+      project_status: "not_started" | "in_progress" | "completed" | "on_hold"
       project_visibility: "public" | "restricted"
     }
     CompositeTypes: {
@@ -265,6 +275,7 @@ export const Constants = {
   public: {
     Enums: {
       app_role: ["admin", "user"],
+      project_status: ["not_started", "in_progress", "completed", "on_hold"],
       project_visibility: ["public", "restricted"],
     },
   },
