@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Menu, X, Phone } from "lucide-react";
+import { Menu, X, Phone, LogOut, Shield, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useAuth } from "@/hooks/useAuth";
 
 const links = [
   { to: "/", label: "Home" },
@@ -16,6 +17,7 @@ export const Navbar = () => {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const loc = useLocation();
+  const { user, isAdmin, signOut } = useAuth();
 
   useEffect(() => setOpen(false), [loc.pathname]);
   useEffect(() => {
@@ -55,6 +57,20 @@ export const Navbar = () => {
           <a href="tel:+96897260309" className="flex items-center gap-2 text-bone hover:text-gold transition-colors text-sm">
             <Phone size={16} className="text-gold" /> +968 97260309
           </a>
+          {isAdmin && (
+            <Button asChild variant="outline" size="sm" className="border-gold/40 text-bone hover:bg-gold/10 hover:text-gold">
+              <Link to="/admin"><Shield size={14} className="mr-1" /> Admin</Link>
+            </Button>
+          )}
+          {user ? (
+            <Button onClick={signOut} variant="outline" size="sm" className="border-border text-bone hover:bg-card">
+              <LogOut size={14} className="mr-1" /> Sign out
+            </Button>
+          ) : (
+            <Button asChild variant="outline" size="sm" className="border-border text-bone hover:bg-card">
+              <Link to="/auth"><LogIn size={14} className="mr-1" /> Sign in</Link>
+            </Button>
+          )}
           <Button asChild className="gradient-gold text-ink hover:opacity-90 font-semibold">
             <Link to="/contact">Get Quote</Link>
           </Button>
@@ -87,6 +103,12 @@ export const Navbar = () => {
           <Button asChild className="gradient-gold text-ink font-semibold mt-2">
             <Link to="/contact">Get Quote</Link>
           </Button>
+          {isAdmin && <Link to="/admin" className="text-bone py-2">Admin</Link>}
+          {user ? (
+            <button onClick={signOut} className="text-bone py-2 text-left">Sign out</button>
+          ) : (
+            <Link to="/auth" className="text-bone py-2">Sign in / Register</Link>
+          )}
         </div>
       </div>
     </header>
