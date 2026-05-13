@@ -9,8 +9,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { z } from "zod";
 
-const signInSchema = z.object({ email: z.string().email(), password: z.string().min(6) });
-const signUpSchema = z.object({ name: z.string().trim().min(1).max(80), email: z.string().email(), password: z.string().min(6).max(72) });
+const signInSchema = z.object({ email: z.string().email(), password: z.string().min(6) }).required();
+const signUpSchema = z.object({ name: z.string().trim().min(1).max(80), email: z.string().email(), password: z.string().min(6).max(72) }).required();
 
 const Auth = () => {
   const nav = useNavigate();
