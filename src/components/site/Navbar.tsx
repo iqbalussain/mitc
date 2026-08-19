@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from "react-router-dom";
 import { Menu, X, Phone, LogOut, Shield, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import logoAsset from "@/assets/mitc-logo.png.asset.json";
 
 const links = [
   { to: "/", label: "Home" },
@@ -31,7 +32,7 @@ export const Navbar = () => {
     <header className={`fixed top-0 inset-x-0 z-50 transition-all ${scrolled ? "bg-background/85 backdrop-blur-md border-b border-border" : "bg-transparent"}`}>
       <div className="container flex items-center justify-between h-16 md:h-20">
         <Link to="/" className="flex items-center gap-2">
-          <div className="h-9 w-9 rounded-md gradient-gold flex items-center justify-center font-display text-ink text-lg">M</div>
+          <img src={logoAsset.url} alt="MITC" className="h-11 w-12 rounded bg-bone object-contain p-1" />
           <div className="leading-tight">
             <div className="font-display text-bone text-lg tracking-wider">MITC <span className="text-gold">SPC</span></div>
             <div className="text-[10px] uppercase tracking-[0.2em] text-muted-foreground">Construction · Manpower</div>

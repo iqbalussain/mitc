@@ -20,6 +20,7 @@ export const ProjectForm = ({ project, onDone, onCancel }: { project: ProjectRow
   const [status, setStatus] = useState<string>(project?.status ?? "not_started");
   const [visibility, setVisibility] = useState<string>(project?.visibility ?? "public");
   const [images, setImages] = useState<ImgRow[]>([]);
+  const [pendingImages, setPendingImages] = useState<File[]>([]);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -47,7 +48,11 @@ export const ProjectForm = ({ project, onDone, onCancel }: { project: ProjectRow
   const onGalleryChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     if (!files.length) return;
-    if (!project?.id) { toast.error("Save the project first to add gallery images"); return; }
+    if (!project?.id) {
+      setPendingImages((current) => [...current, ...files]);
+      e.target.value = "";
+      return;
+    }
     try {
       const next: ImgRow[] = [];
       for (let i = 0; i < files.length; i++) {
@@ -58,7 +63,7 @@ export const ProjectForm = ({ project, onDone, onCancel }: { project: ProjectRow
       }
       setImages((cur) => [...cur, ...next]);
       toast.success(`${files.length} image(s) added`);
-    } catch (err: any) { toast.error(err.message); }
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Gallery upload failed"); }
     e.target.value = "";
   };
 
@@ -82,10 +87,29 @@ export const ProjectForm = ({ project, onDone, onCancel }: { project: ProjectRow
       visibility: visibility as any,
     };
     const res = project?.id
-      ? await supabase.from("moe_projects").update(payload).eq("id", project.id)
-      : await supabase.from("moe_projects").insert(payload);
+      ? await supabase.from("moe_projects").update(payload).eq("id", project.id).select("id").single()
+      : await supabase.from("moe_projects").insert(payload).select("id").single();
+    if (res.error) {
+      setSaving(false);
+      return toast.error(res.error.message);
+    }
+
+    const projectId = project?.id ?? res.data.id;
+    try {
+      for (let i = 0; i < pendingImages.length; i++) {
+        const url = await uploadFile(pendingImages[i], projectId);
+        const { error } = await supabase.from("moe_project_images").insert({
+          project_id: projectId,
+          image_url: url,
+          sort_order: images.length + i,
+        });
+        if (error) throw error;
+      }
+    } catch (err) {
+      setSaving(false);
+      return toast.error(err instanceof Error ? err.message : "Project saved, but gallery upload failed");
+    }
     setSaving(false);
-    if (res.error) return toast.error(res.error.message);
     toast.success(project?.id ? "Project updated" : "Project created");
     onDone();
   };
@@ -140,15 +164,22 @@ export const ProjectForm = ({ project, onDone, onCancel }: { project: ProjectRow
           {images.map((img) => (
             <div key={img.id} className="relative group aspect-square rounded overflow-hidden border border-border">
               <img src={img.image_url} alt="" className="w-full h-full object-cover" />
-              <button type="button" onClick={() => removeImage(img)} className="absolute top-1 right-1 h-6 w-6 grid place-items-center rounded-full bg-ink/80 text-bone opacity-0 group-hover:opacity-100 hover:bg-red-500"><X size={12} /></button>
+              <Button type="button" size="icon" variant="destructive" aria-label="Remove image" onClick={() => removeImage(img)} className="absolute top-1 right-1 h-6 w-6 opacity-0 group-hover:opacity-100"><X size={12} /></Button>
             </div>
           ))}
-          <label className={`aspect-square rounded border border-dashed ${project?.id ? "border-gold/40 hover:border-gold cursor-pointer text-gold" : "border-border text-muted-foreground cursor-not-allowed"} grid place-items-center text-xs`}>
+          {pendingImages.map((file, index) => (
+            <div key={`${file.name}-${index}`} className="relative aspect-square rounded overflow-hidden border border-gold/40 bg-secondary grid place-items-center p-2 text-center text-xs text-muted-foreground">
+              <ImageIcon size={18} className="text-gold" />
+              <span className="line-clamp-2">{file.name}</span>
+              <Button type="button" size="icon" variant="destructive" aria-label="Remove selected image" onClick={() => setPendingImages((current) => current.filter((_, i) => i !== index))} className="absolute top-1 right-1 h-6 w-6"><X size={12} /></Button>
+            </div>
+          ))}
+          <label className="aspect-square rounded border border-dashed border-gold/40 hover:border-gold cursor-pointer text-gold grid place-items-center text-xs">
             <span className="flex flex-col items-center gap-1"><Upload size={16} /> Add</span>
-            <input type="file" accept="image/*" multiple className="hidden" disabled={!project?.id} onChange={onGalleryChange} />
+            <input type="file" accept="image/*" multiple className="hidden" onChange={onGalleryChange} />
           </label>
         </div>
-        {!project?.id && <p className="text-xs text-muted-foreground mt-2">Save the project first to add gallery images.</p>}
+        {!project?.id && pendingImages.length > 0 && <p className="text-xs text-muted-foreground mt-2">Selected images will upload when you create the project.</p>}
       </div>
 
       <div className="flex gap-3 pt-4 border-t border-border">

@@ -22,11 +22,12 @@ const Auth = () => {
     const parsed = signInSchema.safeParse({ email: fd.get("email"), password: fd.get("password") });
     if (!parsed.success) return toast.error("Invalid email or password");
     setLoading(true);
-    const { error } = await supabase.auth.signInWithPassword({ email: parsed.data.email!, password: parsed.data.password! });
+    const { data, error } = await supabase.auth.signInWithPassword({ email: parsed.data.email, password: parsed.data.password });
     setLoading(false);
     if (error) return toast.error(error.message);
     toast.success("Welcome back");
-    nav("/projects");
+    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", data.user.id);
+    nav(roles?.some((row) => row.role === "admin") ? "/admin" : "/projects");
   };
 
   const onSignUp = async (e: React.FormEvent<HTMLFormElement>) => {

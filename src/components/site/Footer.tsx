@@ -1,12 +1,13 @@
 import { Link } from "react-router-dom";
 import { Phone, MapPin, Mail } from "lucide-react";
+import logoAsset from "@/assets/mitc-logo.png.asset.json";
 
 export const Footer = () => (
   <footer className="border-t border-border bg-card/50 mt-24">
     <div className="container py-14 grid gap-10 md:grid-cols-4">
       <div className="md:col-span-2 max-w-md">
         <div className="flex items-center gap-2 mb-4">
-          <div className="h-9 w-9 rounded-md gradient-gold flex items-center justify-center font-display text-ink text-lg">M</div>
+          <img src={logoAsset.url} alt="MITC" className="h-12 w-14 rounded bg-bone object-contain p-1" loading="lazy" />
           <div className="font-display text-bone text-lg tracking-wider">MITC <span className="text-gold">SPC</span></div>
         </div>
         <p className="text-muted-foreground text-sm leading-relaxed">
